@@ -1,0 +1,19 @@
+{
+  "name": "owasp10-test-failures",
+  "version": "1.0.0",
+  "description": "Intentionally vulnerable web app for OWASP Top 10 scanner testing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.17.0",
+    "jsonwebtoken": "8.5.1",
+    "axios": "1.5.0",
+    "lodash": "4.17.20",
+    "node-fetch": "2.6.6",
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.5"
+  }
+}

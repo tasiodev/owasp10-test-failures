@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vulnerable Test App</title>
+
+  <!-- A08: External scripts without Subresource Integrity (SRI) -->
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.20/lodash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://unpkg.com/axios@1.5.0/dist/axios.min.js"></script>
+</head>
+<body>
+  <h1>OWASP Test Failures App</h1>
+  <p>This application intentionally violates OWASP Top 10.</p>
+
+  <form id="search">
+    <input type="text" id="query" placeholder="Search...">
+    <button type="submit">Search</button>
+  </form>
+
+  <!-- A03: XSS via innerHTML -->
+  <div id="results"></div>
+
+  <script>
+    document.getElementById('search').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const query = document.getElementById('query').value;
+      // A03: Direct innerHTML assignment with user input
+      document.getElementById('results').innerHTML = '<p>Results for: ' + query + '</p>';
+    });
+  </script>
+</body>
+</html>
