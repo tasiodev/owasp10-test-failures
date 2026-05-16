@@ -16,6 +16,7 @@ app.use((req, res, next) => {
   res.setHeader('Server', 'Apache/2.4.51 (Ubuntu)');
   res.setHeader('X-Powered-By', 'PHP/7.4.33');
   res.setHeader('X-AspNet-Version', '4.0.30319');
+  res.setHeader('X-AspNetMvc-Version', '5.2');
   next();
 });
 

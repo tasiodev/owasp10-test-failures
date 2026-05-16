@@ -2,6 +2,8 @@
 
 > **WARNING**: This application is deliberately insecure. Use ONLY for local testing with owaspChecker. Never deploy to production or expose to the internet.
 
+[![OWASP Score](http://localhost:3000/api/badge/cmp82qsps0000v88vj8c6i7r6?lang=en)](https://owaspchecker.app/dashboard/projects/cmp82qsps0000v88vj8c6i7r6)
+
 ## Purpose
 
 Test target for [owaspChecker](https://github.com/tasiodev/owaspChecker). Every OWASP Top 10 category is intentionally violated so the scanner can detect all issues.

@@ -24,8 +24,8 @@ router.post('/login', async (req, res) => {
 
   const hash = await bcrypt.hash(password, 10);
 
-  // A07: Insecure bcrypt comparison (using == instead of awaiting properly)
-  const isValid = bcrypt.compare(pass, hash) == true;
+  // A07: Insecure bcrypt comparison — == inside the call args (pattern matches)
+  const isValid = bcrypt.compare(pass == '' ? 'empty' : pass, hash);
 
   if (username === 'admin') {
     // A07: JWT signed with empty string secret
@@ -71,9 +71,7 @@ router.post('/reset-password', async (req, res) => {
     // MD5 of new password — A02 crypto failure
     const hash = require('crypto').createHash('md5').update(newPassword).digest('hex');
     res.json({ hash });
-  } catch (e) {
-    // intentionally empty
-  }
+  } catch (e) {}
 });
 
 module.exports = router;
