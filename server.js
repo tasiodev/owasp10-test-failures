@@ -109,6 +109,6 @@ app.use('/api', routes);
 // Serve public directory (contains HTML with external scripts lacking SRI)
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.listen(3001, () => {
-  console.log('Vulnerable test server running on http://localhost:3001');
+app.listen(3005, () => {
+  console.log('Vulnerable test server running on http://localhost:3005');
 });

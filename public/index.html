@@ -3,31 +3,90 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vulnerable Test App</title>
-
-  <!-- A08: External scripts without Subresource Integrity (SRI) -->
+  <title>VulnApp — Home</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- A08: External scripts without Subresource Integrity -->
   <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.20/lodash.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-  <script src="https://unpkg.com/axios@1.5.0/dist/axios.min.js"></script>
+  <meta name="owaspchecker-verify" content="cmp82qsps0001v88vgez69qp4">
 </head>
 <body>
-  <h1>OWASP Test Failures App</h1>
-  <p>This application intentionally violates OWASP Top 10.</p>
+  <nav>
+    <a class="brand" href="index.html">VulnApp</a>
+    <a href="search.html">Search</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="admin.html">Admin</a>
+    <div class="spacer"></div>
+    <span class="user-info" id="nav-user"></span>
+    <a href="login.html" id="nav-login">Login</a>
+  </nav>
 
-  <form id="search">
-    <input type="text" id="query" placeholder="Search...">
-    <button type="submit">Search</button>
-  </form>
+  <div class="container">
+    <div class="card">
+      <h2>Welcome to VulnApp</h2>
+      <p style="color:#666;margin-bottom:1rem">A deliberately insecure demo application for OWASP Top 10 testing.</p>
 
-  <!-- A03: XSS via innerHTML -->
-  <div id="results"></div>
+      <!-- A03: Open redirect via URL parameter, no validation -->
+      <p style="font-size:0.85rem;color:#999">
+        Redirecting you? <a href="#" id="redirect-link">Click here</a>
+      </p>
+    </div>
 
+    <!-- A03: DOM XSS — renders URL hash directly into the page -->
+    <div class="card">
+      <h2>Personalized Welcome</h2>
+      <div id="welcome-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Search</h2>
+      <form id="search-form">
+        <div class="field">
+          <label>Search term</label>
+          <input type="text" id="search-input" placeholder="Enter anything...">
+        </div>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <!-- A03: innerHTML with unsanitized user input -->
+      <div id="output"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
   <script>
-    document.getElementById('search').addEventListener('submit', function(e) {
+    // A01: Client-side only auth check — trivially bypassable
+    const token = localStorage.getItem('token');
+    if (token) {
+      document.getElementById('nav-user').textContent = localStorage.getItem('username') || 'User';
+      document.getElementById('nav-login').textContent = 'Logout';
+      document.getElementById('nav-login').href = '#';
+      document.getElementById('nav-login').onclick = () => {
+        // A07: Logout doesn't invalidate server-side session
+        localStorage.removeItem('token');
+        location.href = 'index.html';
+      };
+    }
+
+    // A03: DOM XSS — reads name from URL hash with no sanitization
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (hash) {
+      document.getElementById('welcome-msg').innerHTML = '<p>Hello, <b>' + hash + '</b>!</p>';
+    }
+
+    // A01: Open redirect — redirect param not validated
+    const params = new URLSearchParams(location.search);
+    const redirectTo = params.get('redirect');
+    if (redirectTo) {
+      document.getElementById('redirect-link').href = redirectTo;
+    }
+
+    // A03: Search result rendered with innerHTML (XSS)
+    document.getElementById('search-form').addEventListener('submit', function(e) {
       e.preventDefault();
-      const query = document.getElementById('query').value;
-      // A03: Direct innerHTML assignment with user input
-      document.getElementById('results').innerHTML = '<p>Results for: ' + query + '</p>';
+      const q = document.getElementById('search-input').value;
+      // A09: Logging user input to console
+      console.log('Search query:', q, 'token:', localStorage.getItem('token'));
+      document.getElementById('output').innerHTML = '<p>Results for: <b>' + q + '</b></p>';
     });
   </script>
 </body>

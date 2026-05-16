@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnApp — Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">VulnApp</a>
+    <a href="search.html">Search</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="admin.html">Admin</a>
+    <div class="spacer"></div>
+    <span class="user-info" id="nav-user"></span>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>Search Users</h2>
+      <!-- A07: Credentials passed as GET params (end up in server logs, browser history) -->
+      <form method="GET" action="search.html">
+        <div class="field">
+          <label>Search</label>
+          <input type="text" name="q" id="q" placeholder="Search users..." value="">
+        </div>
+        <!-- A07: Sensitive filter in URL -->
+        <input type="hidden" name="token" id="token-field">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+
+    <!-- A03: DOM XSS — search term reflected from URL param into innerHTML -->
+    <div class="card" id="results-card" style="display:none">
+      <h2>Results for: <span id="search-term"></span></h2>
+      <table>
+        <thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody id="results-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Advanced: Run Script</h2>
+      <p style="font-size:0.85rem;color:#888;margin-bottom:1rem">
+        Execute a custom filter expression against user records.
+      </p>
+      <form id="script-form">
+        <div class="field">
+          <label>Filter expression (JavaScript)</label>
+          <!-- A03: eval() of user-provided JS expression -->
+          <textarea id="expression" rows="3" placeholder="e.g. users.filter(u => u.role === 'admin')"></textarea>
+        </div>
+        <button class="btn btn-secondary" type="submit">Run</button>
+      </form>
+      <div id="script-output"></div>
+    </div>
+  </div>
+
+  <script>
+    // A09: Token put in every URL (ends up in logs, referrer headers)
+    const token = localStorage.getItem('token');
+    document.getElementById('token-field').value = token;
+    document.getElementById('nav-user').textContent = localStorage.getItem('username') || '';
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q');
+
+    if (q) {
+      document.getElementById('results-card').style.display = 'block';
+      // A03: DOM XSS — q is written directly into innerHTML with no escaping
+      document.getElementById('search-term').innerHTML = q;
+
+      // Fake results with the search term embedded (simulates reflected XSS from server)
+      const fakeUsers = [
+        { user: q + '_admin', email: q + '@company.com', role: 'admin' },
+        { user: q + '_user', email: q + '_user@company.com', role: 'user' },
+      ];
+      const tbody = document.getElementById('results-body');
+      fakeUsers.forEach(u => {
+        // A03: innerHTML with user-controlled data
+        tbody.innerHTML += `<tr><td>${u.user}</td><td>${u.email}</td>
+          <td><span class="badge badge-red">${u.role}</span></td></tr>`;
+      });
+    }
+
+    // A03: eval() of user-provided JS expression
+    const users = [
+      { name: 'alice', role: 'admin', password: 'Alice123!' },
+      { name: 'bob',   role: 'user',  password: 'Bob456@' },
+    ];
+    document.getElementById('script-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const expr = document.getElementById('expression').value;
+      // A09: Logging expression and data including passwords
+      console.log('Running expression:', expr, 'on data:', users);
+      try {
+        const result = eval(expr);
+        document.getElementById('script-output').innerHTML =
+          '<div id="output"><pre>' + JSON.stringify(result, null, 2) + '</pre></div>';
+      } catch (err) {
+        // A09: Full error exposed to user
+        document.getElementById('script-output').innerHTML =
+          '<div class="alert alert-danger">' + err.toString() + '</div>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnApp — Login</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- A08: No SRI on external script -->
+  <script src="https://unpkg.com/axios@1.5.0/dist/axios.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">VulnApp</a>
+    <div class="spacer"></div>
+  </nav>
+
+  <div class="login-wrap">
+    <div class="card">
+      <h2>Sign In</h2>
+
+      <!-- A07: No CSRF token in form -->
+      <form id="login-form">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="admin" autocomplete="username">
+        </div>
+        <div class="field">
+          <!-- A02: Password sent over potentially non-HTTPS -->
+          <label>Password</label>
+          <input type="text" id="password" placeholder="password" autocomplete="off">
+          <!-- A07: Password visible as plain text (type="text") -->
+        </div>
+        <div id="error-msg"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Sign In</button>
+      </form>
+
+      <!-- A04: Hardcoded demo credentials shown in UI -->
+      <p style="margin-top:1rem;font-size:0.8rem;color:#aaa">
+        Demo: <code>admin</code> / <code>Admin1234!</code>
+      </p>
+    </div>
+
+    <!-- A04: Hardcoded backup credentials in HTML comment -->
+    <!-- TEMP: backup login admin2 / BackupPass999 (remove before prod) -->
+  </div>
+
+  <script>
+    // A04: Hardcoded API key in client-side JS
+    const API_KEY = 'sk-prod-hardcoded-key-9876543210';
+    const API_BASE = 'http://localhost:3005';
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      // A09: Logging credentials to browser console
+      console.log('Attempting login:', username, password, 'api_key:', API_KEY);
+
+      try {
+        // A02: Sending credentials over HTTP (no HTTPS enforcement)
+        const res = await axios.post(API_BASE + '/auth/login', { username, pass: password });
+
+        // A07: Storing JWT in localStorage (accessible to XSS, unlike HttpOnly cookie)
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('username', username);
+        // A07: Also storing raw password for "convenience"
+        localStorage.setItem('lastPassword', password);
+
+        // A01: Open redirect after login — destination not validated
+        const next = new URLSearchParams(location.search).get('next') || 'dashboard.html';
+        window.location.href = next;
+
+      } catch (err) {
+        // A09: Showing full server error to user (information disclosure)
+        document.getElementById('error-msg').innerHTML =
+          '<div class="alert alert-danger">' + (err.response?.data?.error || err.message) + '</div>';
+      }
+    });
+  </script>
+</body>
+</html>

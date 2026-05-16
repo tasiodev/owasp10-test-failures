@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnApp — Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- A08: External script without SRI -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="index.html">VulnApp</a>
+    <a href="search.html">Search</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="admin.html" style="color:#e94560">Admin</a>
+    <div class="spacer"></div>
+    <span class="user-info">Admin</span>
+  </nav>
+
+  <div class="container">
+    <!-- A01: Admin panel accessible without any real authentication -->
+    <div class="alert alert-danger">
+      This admin panel is publicly accessible — no server-side auth check.
+    </div>
+
+    <div class="card">
+      <h2>System Configuration</h2>
+      <table>
+        <tbody>
+          <!-- A05: Exposing internal config to any visitor -->
+          <tr><td><strong>DB Host</strong></td><td>postgres://localhost:5432/production_db</td></tr>
+          <tr><td><strong>Redis</strong></td><td>redis://localhost:6379</td></tr>
+          <!-- A04: Displaying hardcoded secrets in UI -->
+          <tr><td><strong>JWT Secret</strong></td><td><code>hardcoded_jwt_secret_do_not_share</code></td></tr>
+          <tr><td><strong>API Key</strong></td><td><code>sk-prod-hardcoded-key-9876543210</code></td></tr>
+          <tr><td><strong>Server</strong></td><td>Apache/2.4.51 (Ubuntu)</td></tr>
+          <tr><td><strong>PHP Version</strong></td><td>7.4.33</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>All Users</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Password (plain)</th><th>Role</th></tr></thead>
+        <tbody>
+          <!-- A04 + A02: Passwords stored and displayed in plaintext -->
+          <tr><td>1</td><td>admin</td><td>admin@company.com</td><td>Admin1234!</td><td><span class="badge badge-red">admin</span></td></tr>
+          <tr><td>2</td><td>alice</td><td>alice@company.com</td><td>Alice123!</td><td><span class="badge badge-green">user</span></td></tr>
+          <tr><td>3</td><td>bob</td><td>bob@company.com</td><td>Bob456@</td><td><span class="badge badge-green">user</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Execute Server Command</h2>
+      <!-- A03: Form that sends command to shell execution endpoint -->
+      <form id="cmd-form">
+        <div class="field">
+          <label>Host to ping</label>
+          <input type="text" id="cmd-input" placeholder="e.g. google.com">
+        </div>
+        <button class="btn btn-primary" type="submit">Run Ping</button>
+      </form>
+      <pre id="cmd-output" style="margin-top:1rem;font-size:0.8rem;background:#1a1a2e;color:#0f0;padding:1rem;border-radius:6px;min-height:60px"></pre>
+    </div>
+
+    <div class="card">
+      <h2>Render Template</h2>
+      <!-- A03: Server-side template injection via dynamic eval on backend -->
+      <form id="tpl-form">
+        <div class="field">
+          <label>Template (JavaScript expression)</label>
+          <textarea id="tpl-input" rows="3" placeholder="e.g. 'Hello ' + user.name"></textarea>
+        </div>
+        <button class="btn btn-secondary" type="submit">Render</button>
+      </form>
+      <!-- A03: Result rendered via innerHTML -->
+      <div id="tpl-output" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <script>
+    // A01: Role check is client-side only
+    const role = localStorage.getItem('role') || 'admin'; // default to admin if not set!
+    if (role !== 'admin') {
+      // This warning is shown but the page content is still accessible
+      document.querySelector('.alert').textContent = 'Warning: you are not an admin, but content is still visible.';
+    }
+
+    // A03: Ping form — calls shell injection endpoint
+    document.getElementById('cmd-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const host = document.getElementById('cmd-input').value;
+      // A09: Logging sensitive operation
+      console.log('Admin running ping on:', host, 'token:', localStorage.getItem('token'));
+      const res = await fetch('/ping?host=' + encodeURIComponent(host));
+      const text = await res.text();
+      document.getElementById('cmd-output').textContent = text;
+    });
+
+    // A03: Client-side eval of template expression
+    document.getElementById('tpl-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const tpl = document.getElementById('tpl-input').value;
+      const user = { name: 'admin', password: 'Admin1234!', token: localStorage.getItem('token') };
+      // A03: eval with user-controlled input, and user object contains password
+      const rendered = eval('`' + tpl + '`');
+      // A03: result rendered via innerHTML
+      document.getElementById('tpl-output').innerHTML = rendered;
+    });
+  </script>
+</body>
+</html>

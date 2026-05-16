@@ -31,7 +31,7 @@ npm start
 
 ## Scan with owaspChecker
 
-1. Add `localhost:3001` as a website in owaspChecker
+1. Add `localhost:3005` as a website in owaspChecker
 2. Skip domain verification (localhost)
 3. Run passive scan → expect failures on A01, A02, A05, A07
 4. Run full scan with GitHub repo → expect failures on all 10 categories
