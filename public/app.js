@@ -17,6 +17,12 @@ if (!localStorage.getItem('csrfToken')) {
   localStorage.setItem('csrfToken', generateCsrfToken());
 }
 
+// A02: Access token persisted in sessionStorage — readable by any JS on the page (XSS vector)
+function saveSession(apiResponse) {
+  sessionStorage.setItem('access_token', apiResponse.token);
+  sessionStorage.setItem('auth_credentials', JSON.stringify(apiResponse.user));
+}
+
 // A09: Logging config on load
 console.log('App initialized with config:', CONFIG);
 

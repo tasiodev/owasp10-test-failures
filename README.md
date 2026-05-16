@@ -13,7 +13,7 @@ Test target for [owaspChecker](https://github.com/tasiodev/owaspChecker). Every 
 | OWASP | Violation |
 |-------|-----------|
 | A01 Broken Access Control | `/.env`, `/.git/config`, `/admin`, `/wp-admin`, `/phpMyAdmin` return HTTP 200; CORS wildcard |
-| A02 Cryptographic Failures | No HSTS; no HTTP→HTTPS redirect; MD5/SHA-1 hashing; JWT `none` algorithm; Math.random in auth |
+| A02 Cryptographic Failures | No HSTS; no HTTP→HTTPS redirect; MD5/SHA-1 hashing; JWT `none` algorithm; Math.random in auth; tokens stored in `localStorage`/`sessionStorage` |
 | A03 Injection | `eval()`, `new Function()`, shell injection (`execSync`), SQL via template literals, `innerHTML =` |
 | A04 Insecure Design | Hardcoded passwords, secrets, API keys in source code |
 | A05 Security Misconfiguration | No CSP, no X-Frame-Options, no X-Content-Type-Options; leaky `Server` and `X-Powered-By` headers |
